@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14112b"><title>The Doorverse — O multiverso dos games</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="lobby">
+    <header><div class="bar">
+      <strong class="brand"><i aria-hidden="true"></i>The Doorverse</strong>
+      <label class="search"><i aria-hidden="true"></i><input id="query" type="search" aria-label="Buscar um jogo" placeholder="Buscar um jogo"></label>
+    </div></header>
+    <main>
+      <div class="banner">
+        <h1>O multiverso<br><em>dos games.</em></h1>
+        <div class="planet" aria-hidden="true"><i></i></div>
+      </div>
+      <h2>Explore os universos</h2>
+      <div id="doors"></div>
+      <p id="empty" role="status" hidden>Nenhum universo encontrado. <button id="clear">Ver todos</button></p>
+    </main>
+  </div>
+  <template id="door">
+    <button class="door" type="button">
+      <img alt=""><span class="number"></span><i class="handle" aria-hidden="true"></i>
+      <span class="caption"><strong></strong><span class="subtitle"></span><span class="play">Jogar <b aria-hidden="true">▶</b></span></span>
+    </button>
+  </template>
+  <section id="player" hidden><nav><button id="back">← Voltar aos jogos</button><button id="full">Tela cheia</button></nav><div id="screen"></div></section>
+  <script src="catalog.js"></script><script src="portal.js"></script>
+</body>
+</html>
