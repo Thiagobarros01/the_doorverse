@@ -25,5 +25,14 @@
     cover: 'assets/midnight-tape.webp',
     url: '../midnight-tape/index.html',
     version: '1.0.0'
+  },
+  {
+    id: 'driving-school',
+    universe: '004',
+    title: 'Rota da Ilha',
+    subtitle: 'Autoescola no Maranhão',
+    cover: 'assets/driving-school.webp',
+    url: '../driving-school/index.html',
+    version: '1.0.0'
   }
 ];
