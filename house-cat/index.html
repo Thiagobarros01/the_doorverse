@@ -1,0 +1,10 @@
+﻿<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#244b49"><title>Dono da Casa · Doorverse</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="world" aria-label="Casa do gato Pudim"></canvas>
+<header><div class="brand">Dono da Casa</div><div id="room">Sala</div><button id="pause" hidden aria-label="Pausar">Ⅱ</button></header>
+<aside id="mission" hidden><b id="counter"></b><span id="hint"></span></aside>
+<div id="speech" role="status" hidden></div>
+<div id="controls" hidden><div class="cluster"><button id="left" aria-label="Andar para a esquerda">◀</button><button id="right" aria-label="Andar para a direita">▶</button></div><div class="cluster"><button id="meow">Miar</button><button id="jump">Pular</button><button id="paw">Patada</button></div></div>
+<dialog id="modal"><div class="art"></div><section><div class="label" id="label"></div><h1 id="title"></h1><p id="copy"></p><div class="buttons" id="buttons"></div></section></dialog>
+<script src="vendor/three.min.js"></script><script src="js/home.js"></script><script src="js/game.js"></script></body></html>

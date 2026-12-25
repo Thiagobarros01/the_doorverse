@@ -7,5 +7,14 @@
     cover: 'assets/first-jump.webp',
     url: '../skydive-first-jump/index.html',
     version: '1.0.0'
+  },
+  {
+    id: 'house-cat',
+    universe: '002',
+    title: 'Dono da Casa',
+    subtitle: 'Simulador de gato',
+    cover: 'assets/house-cat.webp',
+    url: '../house-cat/index.html',
+    version: '1.0.0'
   }
 ];

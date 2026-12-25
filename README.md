@@ -4,6 +4,7 @@ A browser game portal where each door leads to a different universe. The portal 
 
 - [Portal](doorverse-portal/) — game catalog, search and iframe player.
 - [Universe 001 · SkyDive: First Jump](skydive-first-jump/) — a 3D skydiving adventure from the runway to landing.
+- [Universe 002 · Dono da Casa](house-cat/) — play as Pudim, a mischievous house cat, in a side-scrolling 3D apartment.
 
 ## Run locally
 
