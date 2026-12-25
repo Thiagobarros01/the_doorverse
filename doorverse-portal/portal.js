@@ -35,7 +35,7 @@ function openGame(game, card) {
   url.searchParams.set('play', '1');
   const frame = document.createElement('iframe');
   frame.title = game.title + ' · ' + game.subtitle;
-  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
   frame.allow = 'fullscreen; autoplay; gamepad';
   frame.allowFullscreen = true;
   active = { game, card, frame, session, origin: url.origin };

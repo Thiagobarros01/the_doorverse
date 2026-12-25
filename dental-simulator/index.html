@@ -1,0 +1,7 @@
+﻿<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#164641"><title>Dental Practice · Clínica virtual</title><link rel="stylesheet" href="style.css"></head><body>
+<header><strong><i>✦</i> Dental Practice</strong><div><button id="settings">Ajustes</button><button id="return" hidden>Voltar às portas</button></div></header>
+<main><section id="visual"><canvas id="scene" aria-label="Simulador 3D de consultório e arcadas"></canvas><div id="caption"></div><div id="viewTools" hidden><button id="minus" aria-label="Afastar">−</button><button id="plus" aria-label="Aproximar">+</button><button id="rotate">Girar</button><button id="arch">Trocar arcada</button></div></section>
+<section id="panel"><small id="tag"></small><h1 id="title"></h1><p id="desc"></p><div id="work"></div><div id="actions"></div><output id="status" aria-live="polite"></output></section></main>
+<footer>Simulação educacional com pacientes fictícios <span>·</span> <button id="references">Conteúdo e revisão</button></footer>
+<dialog id="dialog"><div id="dialogBody"></div><button id="close">Fechar</button></dialog>
+<script src="vendor/three.min.js"></script><script src="data/clinical.js"></script><script src="js/studio.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script></body></html>

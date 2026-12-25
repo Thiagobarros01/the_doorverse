@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="Explore a Serraria 13, corte madeira à mão e construa uma barricada antes que a criatura entre.">
+  <title>A Última Tábua · Serraria 13</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Serraria escura em primeira pessoa"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header id="hud" hidden>
+    <div class="brand"><span>DOORVERSE / 006</span><strong>SERRARIA 13</strong></div>
+    <div class="night-clock"><span>FALTA PARA AMANHECER</span><strong id="clock">00:00</strong></div>
+    <div class="threat"><span>ALGO SE APROXIMA</span><div class="meter"><i id="threatFill"></i></div></div>
+    <div class="wood-count"><span>BARRICADA</span><strong id="woodCount">0 / 3</strong></div>
+  </header>
+  <div id="crosshair" aria-hidden="true"></div>
+  <div id="prompt" aria-live="polite"></div>
+  <section id="sawHud" aria-live="polite" hidden>
+    <strong>SERRA DE ARCO</strong>
+    <span>Segure o botão esquerdo e mova o mouse para os dois lados.</span>
+    <div class="progress"><i id="sawFill"></i></div>
+    <small>Pressione E para soltar a madeira</small>
+  </section>
+  <div id="toast" aria-live="polite"></div>
+  <section id="intro" class="overlay">
+    <div class="card">
+      <span class="eyebrow">UNIVERSO 006 · TERROR NA SERRARIA</span>
+      <h1>A Última<br><em>Tábua</em></h1>
+      <p>O turno acabou. A criatura não foi embora. Corte três tábuas na bancada e pregue-as na porta antes que ela entre.</p>
+      <div class="controls">
+        <span><kbd>W A S D</kbd> andar</span><span><kbd>SHIFT</kbd> correr</span><span><kbd>MOUSE</kbd> olhar</span>
+        <span><kbd>E</kbd> usar</span><span><kbd>CLIQUE + ARRASTE</kbd> serrar</span>
+      </div>
+      <p class="hint">Use fones. Mexa o mouse para olhar ao redor; a porta de saída está atrás de você.</p>
+      <button id="start" class="primary">Entrar na serraria</button>
+      <button id="how">Como jogar</button>
+    </div>
+  </section>
+  <section id="overlay" class="overlay" hidden>
+    <div class="card">
+      <span id="overline" class="eyebrow"></span>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button id="again" class="primary">Tentar de novo</button>
+      <button id="exit">Voltar às portas</button>
+    </div>
+  </section>
+  <script src="vendor/three.min.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

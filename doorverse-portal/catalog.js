@@ -34,5 +34,23 @@
     cover: 'assets/driving-school.webp',
     url: '../driving-school/index.html',
     version: '1.0.0'
+  },
+  {
+    id: 'dental-simulator',
+    universe: '005',
+    title: 'Dental Practice',
+    subtitle: 'Simulador de limpeza odontológica',
+    cover: 'assets/dental-simulator.webp',
+    url: '../dental-simulator/index.html',
+    version: '1.0.0'
+  },
+  {
+    id: 'sawmill-13',
+    universe: '006',
+    title: 'A Última Tábua',
+    subtitle: 'Terror na Serraria 13',
+    cover: '../sawmill-13/assets/cover.svg',
+    url: '../sawmill-13/index.html',
+    version: '1.0.0'
   }
 ];
