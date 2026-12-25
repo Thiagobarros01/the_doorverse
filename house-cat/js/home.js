@@ -105,6 +105,11 @@ function makeHome(canvas) {
   const collar=tube(rig,teal,.31,.84,0,.31,.09,.31);collar.rotation.z=-.23;oval(rig,0xffc148,.43,.77,.27,.08,.09,.045);
   const legs=[];for(const x of [-.39,.32])for(const z of [-.21,.21]){const leg=group(rig,x,.47,z);oval(leg,orange,0,-.15,0,.145,.21,.13);oval(leg,cream,.044,-.34,0,.16,.10,.14);legs.push(leg)}
   const tail=[];let joint=group(rig,-.56,.58,0);for(let i=0;i<6;i++){const seg=group(joint,i?-.14:0,i?.08:0,0);oval(seg,i%2?stripe:orange,-.072,.045,0,.18-i*.012,.13-i*.008,.12-i*.008);tail.push(seg);joint=seg}
+  const rivalCat=cat.clone(true),rivalRig=rivalCat.children[0];
+  rivalCat.traverse(m=>{if(m.isMesh&&m.material&&[orange,stripe].includes(m.material.color.getHex())){
+    const material=m.material.clone();material.color.setHex(m.material.color.getHex()===orange?0x71899a:0x43515e);m.material=material
+  }});
+  rivalCat.visible=false;scene.add(rivalCat);
   const shadow=oval(scene,0xb18565,0,.027,.3,.67,.018,.31);
   const human=group(scene,0,0,-1.12),body=group(human);
   const feet=[];for(const i of [-1,1]){const thigh=group(body,i*.20,1.1,0);block(thigh,0x52647c,0,-.42,0,.33,.9,.38);oval(thigh,cream,0,-.96,.10,.21,.12,.32);feet.push(thigh)}
@@ -126,6 +131,8 @@ function makeHome(canvas) {
   addEventListener('resize',resize);resize();
   return function draw(s,dt){
     const {t,x,y,face}=s,walk=s.walk,phase=s.stride,rest=s.nap;
+    rivalCat.visible=s.phase===2;rivalCat.position.set(s.rivalX,.055,.47);rivalRig.rotation.y=-Math.PI+.51;
+    rivalRig.position.y=Math.sin(t*3.1)*.025+(s.rivalState==='windup'?Math.sin(Math.min(1,s.rivalTimer/.82)*Math.PI)*.17:0);
     cat.position.set(x,y+.055,.49);rig.rotation.y=face>0?-.51:-Math.PI+.51;
     rig.position.y=rest?-.18:walk?Math.abs(Math.cos(phase))*.052:Math.sin(t*2.4)*.014;rig.scale.set(1,rest?.81:1,1);
     head.rotation.z=rest?-.22:Math.sin(t*2)*.035+s.mew*.15;head.rotation.y=Math.sin(t*.9)*.08;
