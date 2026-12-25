@@ -16,5 +16,14 @@
     cover: 'assets/house-cat.webp',
     url: '../house-cat/index.html',
     version: '1.0.0'
+  },
+  {
+    id: 'midnight-tape',
+    universe: '003',
+    title: 'Até as seis',
+    subtitle: 'Terror em VHS',
+    cover: 'assets/midnight-tape.webp',
+    url: '../midnight-tape/index.html',
+    version: '1.0.0'
   }
 ];
