@@ -1,56 +1,392 @@
-'use strict';
-const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),keys=new Set();
-const W=960,H=540,GROUND=458;
-const levels=[
- ['O chamado da mata','A Clareira','Quando as máquinas chegam à mata, Araci ouve o chamado do rio. Jade encontra uma trilha entre as árvores.','Atravesse a clareira e acenda o marco.'],
- ['O arco de jatobá','Raízes antigas','Seu arco foi levado pelo vento para o alto das raízes. O papagaio Tico aponta o caminho.','Recupere a flecha dourada e continue.'],
- ['Rio das folhas','Margem do rio','A água corta a floresta. Araci salta pelas pedras enquanto Jade corre pela margem.','Cruze o rio sem cair na correnteza.'],
- ['A trilha de Jade','Mata fechada','Pegadas estranhas cercam o acampamento. Jade fareja uma passagem escondida.','Proteja Jade e encontre a saída.'],
- ['Caverna do eco','Caverna das pinturas','Nas paredes, os antigos guardiões deixaram desenhos que brilham quando Tico canta.','Encontre o cristal que abre a caverna.'],
- ['A ponte quebrada','Corredeira','A ponte caiu. Araci constrói um caminho pulando troncos que descem pelo rio.','Vença a corredeira e alcance a outra margem.'],
- ['Tempestade verde','Serra dos ventos','O céu escurece. Cada sinal aceso protege uma parte da floresta da tempestade.','Acenda três sinais e enfrente o vendaval.'],
- ['A flecha solar','Serra vermelha','No topo da serra repousa a flecha solar, capaz de revelar quem está destruindo o rio.','Suba a serra e recupere a flecha solar.'],
- ['O último portal','Caminho do rio','O portal de raízes se abre. Do outro lado está a cidade, mas o último guardião bloqueia a passagem.','Derrote o guardião e abra o caminho.'],
- ['Barra do Corda','Chegada','Araci chega a Barra do Corda com Tico e Jade. O rio está seguro e a floresta tem uma nova protetora.','Chegue ao marco final e celebre a jornada.']
-];
-let mode='menu',level=0,player,world,shots=[],sparks=[],camera=0,last=0;
-function makeLevel(n){const themes=[['#89d2a8','#23694f','#e0bd6c'],['#73c39d','#1c5b48','#efb76d'],['#66b8c0','#15576a','#f0d080'],['#7bb985','#285d47','#de925b'],['#6c94be','#252c59','#e4c47a'],['#67b3b0','#145666','#f1bd62'],['#5d9b83','#193d43','#ee9c57'],['#d68158','#5a2d2b','#f4d179'],['#5d94a7','#18364b','#efb65f'],['#65b5b0','#165c57','#f4d279']];const platforms=[{x:0,y:GROUND,w:700,h:82},{x:770,y:410,w:210,h:20},{x:1070,y:350,w:180,h:20},{x:1340,y:430,w:260,h:20},{x:1680,y:375,w:230,h:20},{x:2010,y:315,w:180,h:20},{x:2250,y:GROUND,w:330,h:82}];const enemies=[];for(let i=0;i<3+n%3;i++)enemies.push({x:500+i*410+(n%2)*80,y:GROUND-32,w:34,h:32,dir:i%2?1:-1,alive:true,kind:i%3});if([3,7,8].includes(n))enemies.push({x:2050,y:GROUND-70,w:62,h:70,dir:-1,alive:true,boss:true});return {theme:themes[n],platforms,enemies,length:2580,goal:2410}}
-function reset(){world=makeLevel(level);player={x:75,y:GROUND-52,vx:0,vy:0,w:34,h:52,face:1,ground:false,health:3,arrows:12,knife:0,inv:0,score:0};shots=[];sparks=[];camera=0;hud()}
-function hud(){document.querySelector('#phase').textContent=`Fase ${level+1} de 10`;document.querySelector('#title').textContent=levels[level][0];document.querySelector('#story').textContent=levels[level][2];document.querySelector('#objective').textContent='Objetivo: '+levels[level][3]}
-function modal(title,text,label){document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalText').textContent=text;document.querySelector('#start').textContent=label;document.querySelector('#modal').classList.remove('hidden')}
-function start(){mode='play';level=0;reset();document.querySelector('#modal').classList.add('hidden')}
-function next(){if(level===9){mode='won';modal('Barra do Corda','Araci, Tico e Jade chegaram. O rio está protegido e a floresta reconheceu sua nova guardiã.','Jogar novamente');return}level++;mode='story';reset();modal(`Fase ${level+1} · ${levels[level][1]}`,levels[level][2]+' '+levels[level][3],'Entrar na fase')}
-function jump(){if(mode==='play'&&player.ground){player.vy=-12;player.ground=false;burst(player.x,player.y+player.h,'#f5d37a',5)}}
-function shoot(){if(mode!=='play'||player.arrows<=0)return;player.arrows--;shots.push({x:player.x+player.face*22,y:player.y+20,vx:player.face*12,life:70});burst(player.x,player.y+20,'#ffe09a',2)}
-function knife(){if(mode==='play')player.knife=.25}
-function burst(x,y,color,n){for(let i=0;i<n;i++)sparks.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.9)*5,life:30,color})}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['a','d','arrowleft','arrowright',' ','j','k'].includes(k))e.preventDefault();if(k===' ')jump();if(k==='j')shoot();if(k==='k')knife();keys.add(k)});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keys.add(b.dataset.key);if(b.dataset.key==='up')jump()};b.onpointerup=()=>keys.delete(b.dataset.key);b.onpointercancel=()=>keys.delete(b.dataset.key)});document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>b.dataset.action==='arrow'?shoot():knife());document.querySelector('#start').onclick=()=>mode==='won'?start():mode==='story'?(mode='play',document.querySelector('#modal').classList.add('hidden')):start();document.querySelector('#back').onclick=()=>{if(parent!==window)parent.postMessage({type:'PORTAL_EXIT_REQUEST',gameId:'forest-guardian',version:'1.0.0'},'*');else location.href='../doorverse-portal/'};
-const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-function update(){if(mode!=='play')return;const l=keys.has('a')||keys.has('arrowleft'),r=keys.has('d')||keys.has('arrowright');if(l){player.vx=-4.6;player.face=-1}else if(r){player.vx=4.6;player.face=1}else player.vx*=.8;player.vy+=.6;player.x+=player.vx;player.y+=player.vy;player.ground=false;for(const p of world.platforms)if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+player.vy+8){player.y=p.y-player.h;player.vy=0;player.ground=true}if(player.y>H+100){player.health--;player.x=Math.max(60,player.x-220);player.y=300;player.vy=0}for(const e of world.enemies){if(!e.alive)continue;e.x+=e.dir*(e.boss?1.1:1.7);if(e.x<20||e.x>world.length-50)e.dir*=-1;if(hit(player,e)){if(player.vy>2){e.alive=false;player.vy=-8;player.score+=100;burst(e.x,e.y,'#ffcb72',12)}else if(player.inv<=0){player.health--;player.inv=1.1;player.vx=-player.face*9;burst(player.x,player.y,'#ef8b68',9)}}}for(const s of shots){s.x+=s.vx;s.life--;for(const e of world.enemies)if(e.alive&&Math.abs(s.x-e.x)<42&&Math.abs(s.y-e.y)<58){e.alive=false;s.life=0;player.score+=150;burst(e.x,e.y,'#f5d37a',14)}}shots=shots.filter(s=>s.life>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.life--}sparks=sparks.filter(p=>p.life>0);player.inv=Math.max(0,player.inv-.016);player.knife=Math.max(0,player.knife-.016);camera+=(Math.max(0,Math.min(world.length-W,player.x-W*.36))-camera)*.12;if(player.x>world.goal)next();if(player.health<=0){mode='dead';modal('A trilha continua','A guardiã caiu, mas Jade encontrou uma nova trilha.','Tentar novamente')}}
-function tree(x,y,s,c){ctx.fillStyle='#573f31';ctx.fillRect(x-7*s,y-82*s,14*s,82*s);ctx.fillStyle=c;for(const p of [[-32,-72],[0,-104],[31,-70],[-8,-43]]){ctx.beginPath();ctx.arc(x+p[0]*s,y+p[1]*s,32*s,0,7);ctx.fill()}}
-function drawPlayer(){if(player.inv>0&&Math.floor(player.inv*12)%2===0)return;ctx.save();ctx.translate(player.x-camera,player.y);ctx.scale(player.face,1);ctx.fillStyle='#923e2e';ctx.fillRect(-15,12,30,40);ctx.fillStyle='#d27a4e';ctx.beginPath();ctx.arc(0,0,18,0,7);ctx.fill();ctx.fillStyle='#e7c376';ctx.fillRect(-22,22,44,8);ctx.strokeStyle='#653023';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(13,14);ctx.lineTo(35,-22);ctx.stroke();ctx.fillStyle='#f0d795';ctx.fillRect(-19,52,13,10);ctx.fillRect(7,52,13,10);ctx.restore()}
-function drawCompanions(){const xx=player.x-camera;ctx.fillStyle='#b6784c';ctx.beginPath();ctx.ellipse(xx-56,player.y+35,25,16,0,0,7);ctx.fill();ctx.fillStyle='#ead09c';ctx.beginPath();ctx.arc(xx-31,player.y+20,14,0,7);ctx.fill();ctx.fillStyle='#42a35a';ctx.beginPath();ctx.arc(xx+30,player.y-30,13,0,7);ctx.fill();ctx.fillStyle='#f0d759';ctx.beginPath();ctx.arc(xx+35,player.y-33,5,0,7);ctx.fill()}
-function draw(){const [sky,forest,accent]=world?.theme||['#89d2a8','#23694f','#e0bd6c'];ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle='#d5efc0';ctx.fillRect(0,0,W,160);ctx.fillStyle=forest;ctx.fillRect(0,390,W,150);for(let i=0;i<13;i++)tree(i*110-(camera*.18%110),392,1+(i%3)*.13,forest);ctx.fillStyle='#45aabb';ctx.beginPath();ctx.moveTo(0,438);ctx.quadraticCurveTo(260,386,520,446);ctx.quadraticCurveTo(760,500,W,425);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();ctx.save();ctx.translate(-camera,0);for(const p of world.platforms){ctx.fillStyle=accent;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#4b3428';ctx.fillRect(p.x,p.y,p.w,7)}for(const e of world.enemies)if(e.alive){ctx.fillStyle=e.boss?'#522d4b':'#3e2c32';ctx.beginPath();ctx.arc(e.x+e.w/2,e.y+12,e.boss?28:17,0,7);ctx.fill();ctx.fillStyle='#f6efbe';ctx.beginPath();ctx.arc(e.x+e.w/2-7,e.y+10,3,0,7);ctx.arc(e.x+e.w/2+7,e.y+10,3,0,7);ctx.fill()}for(const s of shots){ctx.strokeStyle='#ffe09a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+18,s.y);ctx.stroke()}ctx.fillStyle='#ffe29b';ctx.fillRect(world.goal,GROUND-82,7,82);ctx.restore();drawCompanions();drawPlayer();for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(p.x-camera,p.y,4,4)}ctx.fillStyle='#0b3028cc';ctx.fillRect(W-188,18,168,56);ctx.fillStyle='#fff0bd';ctx.font='bold 16px Trebuchet MS';ctx.fillText('♥ '.repeat(player?.health||0),W-175,42);ctx.fillText('Pontos '+(player?.score||0),W-175,64)}
-function loop(now){requestAnimationFrame(loop);last=now;if(mode==='play')update();draw()}reset();modal('A Protetora da Floresta',levels[0][2]+' '+levels[0][3],'Começar jornada');requestAnimationFrame(loop);if(parent!==window)parent.postMessage({type:'GAME_READY',gameId:'forest-guardian',version:'1.0.0'},'*');
+import {chapters,FLOOR} from './levels.js';
+import {createSound} from './audio.js';
+import {createRenderer} from './render.js';
 
-// Renderização final: silhuetas, profundidade e leitura de ação em cada fase.
-function drawEnemy(e){
-  const x=e.x+e.w/2,y=e.y+e.h/2;
-  ctx.save();ctx.translate(x,y);
-  ctx.fillStyle=e.boss?'#40214a':'#342b39';
-  if(e.boss){ctx.beginPath();ctx.moveTo(-28,28);ctx.lineTo(-31,-4);ctx.quadraticCurveTo(-22,-42,0,-48);ctx.quadraticCurveTo(25,-42,31,-4);ctx.lineTo(28,28);ctx.closePath();ctx.fill();ctx.fillStyle='#6d3d67';ctx.fillRect(-37,-6,9,30);ctx.fillRect(28,-6,9,30)}
-  else if(e.kind===1){ctx.beginPath();ctx.moveTo(-18,22);ctx.lineTo(-25,-18);ctx.lineTo(-9,-34);ctx.lineTo(0,-20);ctx.lineTo(10,-34);ctx.lineTo(25,-18);ctx.lineTo(18,22);ctx.closePath();ctx.fill()}
-  else{ctx.beginPath();ctx.ellipse(0,4,20,24,0,0,Math.PI*2);ctx.fill();ctx.fillRect(-25,8,8,22);ctx.fillRect(17,8,8,22)}
-  ctx.fillStyle='#fff6c5';ctx.beginPath();ctx.arc(-7,-9,4,0,Math.PI*2);ctx.arc(7,-9,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#10141f';ctx.beginPath();ctx.arc(-7,-9,1.5,0,Math.PI*2);ctx.arc(7,-9,1.5,0,Math.PI*2);ctx.fill();ctx.restore()
+const $ = selector => document.querySelector(selector);
+const canvas = $('canvas');
+const render = createRenderer(canvas);
+const sound = createSound();
+const saveKey = 'doorverse:last-light:1';
+const session = new URLSearchParams(location.search).get('session');
+const held = new Set(), pressed = new Set();
+const bindings = {
+  ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
+  ShiftLeft:'run', ShiftRight:'run', ArrowDown:'down', KeyS:'down',
+  Space:'jump', ArrowUp:'jump', KeyW:'jump', KeyE:'use', KeyF:'light'
+};
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+let state, mode = 'menu', primaryAction, messageUntil = 0;
+let saved = {index:0, solved:false};
+try {
+  const data = JSON.parse(localStorage.getItem(saveKey));
+  if (Number.isInteger(data?.index) && chapters[data.index]) saved = data;
+} catch {}
+
+function notify(type) {
+  if (parent!==window && session) parent.postMessage({type,session,gameId:'forest-guardian',version:'2.0.0'},location.origin);
 }
-function draw(){
-  const [sky,forest,accent]=world?.theme||['#89d2a8','#23694f','#e0bd6c'];ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle='#d9f1c4';ctx.fillRect(0,0,W,156);
-  ctx.fillStyle='#ffffff30';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(110+i*230-(camera*.08%230),70+(i%2)*28,28,0,Math.PI*2);ctx.fill()}
-  ctx.fillStyle=forest;ctx.fillRect(0,386,W,154);for(let i=0;i<15;i++)tree(i*110-(camera*.18%110),392,1+(i%3)*.13,forest);
-  ctx.fillStyle='#3fa7b9';ctx.beginPath();ctx.moveTo(0,436);ctx.quadraticCurveTo(260,382,520,443);ctx.quadraticCurveTo(760,500,W,420);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-  ctx.save();ctx.translate(-camera,0);for(const p of world.platforms){ctx.fillStyle=accent;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#4b3428';ctx.fillRect(p.x,p.y,p.w,7);ctx.fillStyle='#ffffff22';ctx.fillRect(p.x+10,p.y+13,Math.min(42,p.w-20),4)}
-  for(const e of world.enemies)if(e.alive)drawEnemy(e);for(const s of shots){ctx.strokeStyle='#ffe09a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+18,s.y);ctx.stroke();ctx.fillStyle='#fff8d1';ctx.beginPath();ctx.arc(s.x+18,s.y,3,0,7);ctx.fill()}
-  ctx.fillStyle='#ffe29b';ctx.fillRect(world.goal,GROUND-82,7,82);ctx.fillStyle='#fff3b0';ctx.font='900 14px Trebuchet MS';ctx.fillText('BARRA DO CORDA',world.goal-55,GROUND-94);ctx.restore();drawCompanions();drawPlayer();
-  for(const p of sparks){ctx.fillStyle=p.color;ctx.fillRect(p.x-camera,p.y,4,4)}ctx.fillStyle='#0b3028dd';ctx.fillRect(W-190,18,170,58);ctx.fillStyle='#fff0bd';ctx.font='bold 16px Trebuchet MS';ctx.fillText('♥ '.repeat(player?.health||0),W-176,42);ctx.fillText('Pontos '+(player?.score||0),W-176,64)
+
+function save(index,solved=false,complete=false) {
+  saved = {index,solved,complete};
+  try { localStorage.setItem(saveKey,JSON.stringify(saved)); } catch {}
 }
+
+function load(index, solved=false) {
+  const chapter = chapters[index], puzzle = chapter.puzzle;
+  const platforms = chapter.ledges.map(([x,y,w]) => ({x,y,w, raised:true}));
+  let left = 0;
+  for (const [start,end] of [...chapter.gaps,[chapter.length,chapter.length]]) {
+    platforms.push({x:left,y:FLOOR,w:start-left});
+    left = end;
+  }
+  const crossing = ['boat','rope'].includes(puzzle.type);
+  const checkpoint = crossing ? puzzle.to + 24 : (puzzle.items?.at(-1) || puzzle.x) + 44;
+  const x = solved ? checkpoint : 88;
+  state = {
+    index,chapter,puzzle,platforms,checkpoint,solved,time:0,age:0,
+    player:{x,y:FLOOR,vx:0,vy:0,face:1,ground:true,crouch:false,light:true,hidden:false,coyote:0},
+    dog:{x:x-37,y:FLOOR}, bird:{x:x+39,y:FLOOR-82},
+    enemy:{...chapter.threat,face:-1,alert:0,phase:0,disabled:solved && index===9},
+    camera:clamp(x-295,0,chapter.length-1000),zoom:1,shake:0,step:0,
+    order:0,pull:0,clue:false,flash:0,
+    crate:puzzle.crate ? {x:puzzle.crate,y:FLOOR,w:49,h:53} : null,
+    boat:puzzle.type==='boat' ? {x:solved?puzzle.to+4:puzzle.x+18, moving:false, arrived:solved} : null
+  };
+  $('#chapter').textContent = `CAPÍTULO ${String(index+1).padStart(2,'0')} / 10`;
+  objective();
+}
+
+function objective() {
+  const {chapter,solved,player,enemy} = state;
+  $('#objective').textContent = solved ? 'Alcance a saída.' : chapter.goal;
+  $('#status').textContent = player.hidden ? 'Escondida' : enemy.alert > .8 ? 'Perigo' : player.light ? 'Chama acesa' : 'Chama apagada';
+}
+
+function say(message, seconds=5) {
+  $('#subtitle').textContent = message;
+  messageUntil = state.time + seconds;
+}
+
+function panel(nextMode, eyebrow, title, story, label, action) {
+  mode = nextMode;
+  held.clear();
+  pressed.clear();
+  const screen = $('#screen');
+  screen.hidden = false;
+  screen.classList.toggle('cover',mode === 'menu');
+  $('#eyebrow').textContent = eyebrow;
+  $('#heading').textContent = title;
+  $('#story').textContent = story;
+  $('#primary').textContent = label;
+  $('#restart').hidden = mode !== 'menu' || (!saved.index && !saved.solved && !saved.complete);
+  $('#hud').hidden = $('#touch').hidden = $('#pause').hidden = true;
+  $('#subtitle').textContent = '';
+  primaryAction = action;
+  $('#primary').focus({preventScroll:true});
+}
+
+function play() {
+  const resumed = mode==='pause';
+  mode = 'play';
+  notify(resumed ? 'GAME_RESUMED' : 'GAME_STARTED');
+  $('#screen').hidden = true;
+  $('#hud').hidden = $('#touch').hidden = $('#pause').hidden = false;
+  canvas.tabIndex = 0;
+  canvas.focus({preventScroll:true});
+  objective();
+}
+
+function intro(index, solved=false) {
+  load(index,solved);
+  panel('intro',`CAPÍTULO ${index+1} DE 10`,state.chapter.name,state.chapter.story,
+    solved ? 'Retomar do checkpoint' : 'Entrar no capítulo',play);
+}
+
+function advance() {
+  const {index,chapter} = state;
+  sound.play('activate');
+  if (index === chapters.length-1) {
+    save(index,true,true);
+    notify('GAME_OVER');
+    panel('end','AO AMANHECER','A Última Luz do Rio',chapter.exit,'Jogar novamente',newGame);
+    return;
+  }
+  save(index+1);
+  panel('transition',`CAPÍTULO ${index+1} CONCLUÍDO`,chapter.name,chapter.exit,'Continuar',() => intro(index+1));
+}
+
+function newGame() {
+  save(0);
+  intro(0);
+}
+
+function die(fell) {
+  const {index,solved,enemy} = state;
+  const retry = solved && (!state.boat || state.boat.arrived);
+  sound.play(fell ? 'splash' : 'fall');
+  notify('GAME_OVER');
+  panel('dead','A CHAMA SE APAGOU',fell ? 'A corrente levou Lay' : enemy.name + ' encontrou Lay',
+    retry ? 'A chama guardou sua passagem pelo último marco.' : 'Jade espera no início deste capítulo.',
+    'Tentar de novo',() => {load(index,retry);play();});
+}
+
+function solve() {
+  state.solved = true;
+  state.flash = 1;
+  sound.play('activate');
+  if (state.boat) {
+    state.boat.moving = true;
+    state.player.x = state.boat.x+41;
+    state.player.y = FLOOR;
+    state.player.vy = 0;
+    say('A canoa se soltou. Fique a bordo.');
+    return;
+  }
+  if (state.index===9) state.enemy.disabled = true;
+  save(state.index,true);
+  say('Passagem aberta · checkpoint salvo',3);
+}
+
+function interact(dt) {
+  const {player,puzzle,chapter} = state;
+  if (pressed.has('light')) {
+    player.light = !player.light;
+    sound.play('lamp');
+  }
+  if (state.solved) return;
+  const near = (x,y=FLOOR) => Math.abs(player.x-x)<48 && Math.abs(player.y-y)<58;
+  if (puzzle.type==='rope' && near(puzzle.x)) {
+    state.pull = held.has('use') ? state.pull+dt : Math.max(0,state.pull-dt*2);
+    if (state.pull>=.85) solve();
+    return;
+  }
+  if (!pressed.has('use')) return;
+  if (near(puzzle.x,puzzle.y) && !['order','choice'].includes(puzzle.type)) {
+    if (puzzle.type==='flame' && !player.light) say('Acenda o colar para despertar o símbolo.');
+    else solve();
+    return;
+  }
+  const item = puzzle.items?.findIndex(x => near(x)) ?? -1;
+  if (item<0) {
+    if (near(puzzle.x)) say(chapter.clue,7);
+    return;
+  }
+  if (puzzle.type==='choice') {
+    if (item===puzzle.correct) solve();
+    else {sound.play('wrong');say('A raiz está seca. Jade fareja mais adiante.');}
+    return;
+  }
+  if (item===puzzle.order[state.order]) {
+    state.order++;
+    sound.play('activate',[196,294,440][item]);
+    if (state.order===puzzle.order.length) solve();
+    else say(`${puzzle.labels[item]} · ${state.order}/${puzzle.order.length}`,2);
+  } else {
+    state.order = 0;
+    sound.play('wrong');
+    say('A sequência se desfez. ' + chapter.clue,7);
+  }
+}
+
+function surfaces() {
+  const {platforms,puzzle,solved,boat,crate} = state;
+  const extra = [];
+  if (boat) extra.push({x:boat.x,y:FLOOR,w:90});
+  if (solved && puzzle.type==='rope') extra.push({x:puzzle.x,y:FLOOR,w:puzzle.to-puzzle.x+18});
+  if (crate) extra.push({x:crate.x-crate.w/2,y:crate.y-crate.h,w:crate.w});
+  return platforms.concat(extra);
+}
+
+function move(dt) {
+  const {chapter,player:p,crate,boat} = state;
+  const direction = Number(held.has('right'))-Number(held.has('left'));
+  const tunnel = chapter.tunnels?.some(([a,b]) => p.x>a-10 && p.x<b+10 && p.y>FLOOR-67);
+  p.crouch = held.has('down') || Boolean(tunnel);
+  const running = held.has('run') && !p.crouch;
+  if (direction) p.face = direction;
+  const dragging = crate && held.has('use') && Math.abs(crate.x-p.x)<47 && p.ground && p.y>FLOOR-5;
+  const speed = dragging ? 104 : p.crouch ? 121 : running ? 268 : 185;
+  p.vx += (direction*speed-p.vx)*Math.min(1,dt*13);
+  let target = clamp(p.x+p.vx*dt,18,chapter.length-18);
+  if (crate && p.y>crate.y-crate.h+3) {
+    if (dragging && direction) crate.x = clamp(crate.x+direction*speed*dt,crate.w,840);
+    if (Math.abs(target-crate.x)<34) target = crate.x+(p.x<crate.x?-34:34);
+  }
+  if (!state.solved) target = Math.min(target,gateX(state)-17);
+  for (const [a,b] of chapter.tunnels || []) {
+    if (p.y<FLOOR-33 || p.crouch) continue;
+    if (target>a-10 && target<b+10) target = p.x<a ? a-10 : b+10;
+  }
+  p.x = target;
+  if (boat?.moving) {
+    const dx = 180*dt;
+    if (p.ground && p.x >= boat.x-5 && p.x<=boat.x+95) p.x += dx;
+    boat.x += dx;
+    if (boat.x+87 >= state.puzzle.to+4) {
+      boat.arrived = true;
+      boat.moving = false;
+      save(state.index,true);
+      say('Margem alcançada · checkpoint salvo',3);
+    }
+  }
+  p.coyote = p.ground ? .09 : Math.max(0,p.coyote-dt);
+  if (pressed.has('jump') && p.coyote>0 && !p.crouch) {
+    p.vy = -474;
+    p.ground = false;
+    p.coyote = 0;
+    sound.play('jump');
+  }
+  const oldY = p.y;
+  p.vy += 1040*dt;
+  p.y += p.vy*dt;
+  p.ground = false;
+  if (p.vy>=0) for (const platform of surfaces()) {
+    if (p.x+7<=platform.x || p.x-7>=platform.x+platform.w || oldY>platform.y+1 || p.y<platform.y) continue;
+    p.y = platform.y;
+    p.vy = 0;
+    p.ground = true;
+  }
+  p.hidden = p.crouch && p.ground && Math.abs(p.y-FLOOR)<10 && chapter.cover.some(x => Math.abs(x-p.x)<43);
+  if (p.ground && Math.abs(p.vx)>50 && state.time>state.step) {
+    state.step = state.time+(running?.23:.36);
+    if (!p.crouch) sound.play('step');
+  }
+  if (p.y>FLOOR+92) die(true);
+}
+
+export function gateX({puzzle,chapter}) {
+  // A boat itself is the barrier. Other locks sit beyond all puzzle pieces.
+  if (puzzle.type==='boat') return puzzle.x+35;
+  if (puzzle.type==='rope') return puzzle.x+40;
+  const end = Math.max(puzzle.x,...(puzzle.items || []));
+  return Math.min(chapter.length-180,end+132);
+}
+
+function updateEnemy(dt) {
+  const {enemy:e,player:p,chapter,time} = state;
+  if (e.disabled) return;
+  const distance = Math.abs(e.x-p.x);
+  const aligned = e.face*(p.x-e.x)>0;
+  const pace = Math.abs(p.vx);
+  const sensing = {
+    watch:aligned && distance<175 && !p.crouch,
+    sound:pace>150 && distance<225 && !p.crouch,
+    light:p.light && distance<215,
+    water:pace>180 && distance<175,
+    chase:state.solved && p.x>e.low-110 && p.x<e.high+125
+  };
+  const seen = !p.hidden && Math.abs(p.y-FLOOR)<87 && sensing[e.kind];
+  if (seen && e.alert<=0) {
+    sound.play('danger');
+    state.shake = .46;
+    say(e.name + ' percebeu você.',1.7);
+  }
+  e.alert = seen ? 1.1 : Math.max(0,e.alert-dt);
+  e.phase += dt;
+  if (e.alert>.1 && !p.hidden) {
+    const direction = Math.sign(p.x-e.x);
+    if (direction) e.face = direction;
+  } else if (e.x<=e.low || e.x>=e.high) {
+    e.face = e.x<=e.low ? 1 : -1;
+  }
+  const awake = e.alert>.1 || Math.sin(time*1.7)>.02;
+  const speed = e.alert>.1 ? (e.kind==='chase'?220:151) : 39;
+  if (awake) e.x = clamp(e.x+e.face*speed*dt,e.low-60,Math.min(e.high+78,chapter.length-120));
+  if (distance<24 && !p.hidden && p.y>FLOOR-52 && p.y<FLOOR+27) die(false);
+}
+
+function update(dt) {
+  const {player:p,chapter,puzzle,dog,bird} = state;
+  state.time += dt;
+  state.shake = Math.max(0,state.shake-dt);
+  state.flash = Math.max(0,state.flash-dt*1.5);
+  if (state.time>messageUntil) $('#subtitle').textContent = '';
+  move(dt);
+  if (mode!=='play') return;
+  if (!state.clue && p.x>Math.min(puzzle.x-125,640)) {
+    state.clue = true;
+    say(chapter.clue,8);
+  }
+  interact(dt);
+  updateEnemy(dt);
+  if (mode!=='play') return;
+  const follow = Math.min(1,dt*5);
+  dog.x += (p.x-p.face*46-dog.x)*follow;
+  dog.y += (Math.min(FLOOR,p.y+14)-dog.y)*follow;
+  bird.x += (p.x+p.face*53-bird.x)*follow;
+  bird.y += (p.y-80-bird.y)*follow;
+  const viewWidth = render.viewWidth();
+  state.camera += (clamp(p.x-viewWidth*.34,0,chapter.length-viewWidth)-state.camera)*follow;
+  state.zoom += ((state.enemy.alert>.1 ? 1.045 : 1)-state.zoom)*follow;
+  objective();
+  if (p.x>=chapter.length-100 && state.solved && p.ground) advance();
+}
+
+function pause() {
+  if (mode==='play') {
+    notify('GAME_PAUSED');
+    panel('pause','JORNADA PAUSADA',state.chapter.name,'A chama espera por Lay.','Retomar',play);
+  }
+  else if (mode==='pause') play();
+}
+
+function down(action) {
+  if (!held.has(action)) pressed.add(action);
+  held.add(action);
+}
+addEventListener('keydown',event => {
+  if (event.code==='Escape' && ['play','pause'].includes(mode)) {event.preventDefault();if (!event.repeat) pause();return;}
+  const action = bindings[event.code];
+  if (mode!=='play' || !action || (event.target instanceof HTMLButtonElement && event.code==='Space')) return;
+  event.preventDefault();
+  down(action);
+});
+addEventListener('keyup',event => held.delete(bindings[event.code]));
+addEventListener('blur',() => {held.clear();pressed.clear();});
+document.addEventListener('visibilitychange',() => {if (document.hidden && mode==='play') pause();});
+for (const button of document.querySelectorAll('[data-key]')) {
+  const action = button.dataset.key;
+  button.onpointerdown = event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    down(action);
+  };
+  button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => held.delete(action);
+}
+$('#primary').onclick = () => {sound.unlock();primaryAction();};
+$('#restart').onclick = () => {sound.unlock();newGame();};
+$('#pause').onclick = pause;
+$('#mute').onclick = event => {
+  sound.unlock();
+  const muted = sound.toggle();
+  event.currentTarget.setAttribute('aria-pressed',String(muted));
+  event.currentTarget.textContent = muted ? 'Sem som' : 'Som';
+};
+$('#back').onclick = event => {
+  if (parent===window) return;
+  event.preventDefault();
+  notify('PORTAL_EXIT_REQUEST');
+};
+
+load(0);
+panel('menu','UNIVERSO 005','A Última Luz do Rio',
+  'O rio corre para trás. Na aldeia adormecida, só Lay vê a chama azul ainda viva.',
+  saved.complete ? 'Rever o final' : saved.index || saved.solved ? 'Continuar jornada' : 'Começar jornada',
+  () => {
+    if (saved.complete) {
+      load(9,true);
+      advance();
+    } else intro(saved.index,saved.solved);
+  });
+let previous = performance.now();
+function frame(now) {
+  const dt = clamp((now-previous)/1000,0,.034);
+  previous = now;
+  state.age += dt;
+  if (mode==='play') update(dt);
+  pressed.clear();
+  render.draw(state,surfaces(),gateX(state));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+notify('GAME_READY');

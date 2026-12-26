@@ -1,1 +1,32 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#153b32"><title>A Protetora da Floresta</title><link rel="stylesheet" href="style.css"></head><body><header><strong>◈ DOORVERSE / 005</strong><span id="phase">Fase 1 de 10</span></header><main><canvas id="game" width="960" height="540" aria-label="A Protetora da Floresta"></canvas><div id="hud"><b id="title">A Protetora da Floresta</b><span id="story">A floresta chama por sua guardiã.</span><span id="objective"></span></div><div id="touch"><button data-key="left">◀</button><button data-key="up">▲</button><button data-key="right">▶</button><button data-action="arrow">🏹</button><button data-action="knife">✦</button></div><div id="modal"><section><small>UNIVERSO 005 · JORNADA</small><h1 id="modalTitle">A Protetora da Floresta</h1><p id="modalText">A guardiã atravessa dez territórios para proteger o rio e chegar a Barra do Corda. O papagaio guia o caminho. Jade fareja os perigos.</p><button id="start">Começar jornada</button></section></div></main><footer><span>A/D ou setas · Espaço pula · J usa o arco · K usa a faca</span><button id="back">Voltar ao Doorverse</button></footer><script src="js/game.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090f12">
+  <title>A Última Luz do Rio · Doorverse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><a id="back" href="../doorverse-portal/">← Doorverse</a><span id="chapter">UNIVERSO 005</span><button id="mute" aria-pressed="false">Som</button></header>
+  <main id="stage">
+    <canvas width="1000" height="560" aria-label="Cenário da aventura de Lay"></canvas>
+    <div id="hud" hidden><strong id="objective"></strong><span id="status"></span></div>
+    <div id="subtitle" role="status"></div>
+    <div id="touch" hidden>
+      <div><button data-key="left" aria-label="Esquerda">←</button><button data-key="right" aria-label="Direita">→</button><button data-key="run">Correr</button></div>
+      <div><button data-key="down" aria-label="Agachar">↓</button><button data-key="jump" aria-label="Pular">↑</button><button data-key="use">Usar</button><button data-key="light">Luz</button></div>
+    </div>
+    <div id="screen" class="cover">
+      <section>
+        <p id="eyebrow">UNIVERSO 005</p>
+        <h1 id="heading">A Última Luz do Rio</h1>
+        <p id="story"></p>
+        <div class="actions"><button id="primary">Começar jornada</button><button id="restart" hidden>Nova jornada</button></div>
+      </section>
+    </div>
+  </main>
+  <footer><span>← → Andar · Shift Correr · Espaço Pular · ↓ Agachar · E Usar / segurar · F Luz · Esc Pausar</span><button id="pause" hidden>Pausar</button></footer>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

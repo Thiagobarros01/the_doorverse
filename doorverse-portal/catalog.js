@@ -56,10 +56,10 @@
   {
     id: 'forest-guardian',
     universe: '005',
-    title: 'A Protetora da Floresta',
-    subtitle: 'Jornada até Barra do Corda',
-    cover: 'assets/forest-guardian.webp',
+    title: 'A Última Luz do Rio',
+    subtitle: 'Terror fantástico · 10 capítulos',
+    cover: '../forest-guardian/assets/ultima-luz.jpg',
     url: '../forest-guardian/index.html',
-    version: '1.0.0'
+    version: '2.0.0'
   }
 ];

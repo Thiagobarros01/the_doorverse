@@ -1,20 +1,32 @@
+:root{color-scheme:dark;--paper:#e8e3ce;--muted:#b3beb9;--gold:#dfbf82}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#f5c86c;--cream:#fff2c5}
-html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,#26314b 0 18%,#131c31 55%,#09151d 100%);color:var(--cream);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}
-body{overflow:hidden}
-header,footer{width:min(1180px,94%);margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;color:#d8efc8;font-weight:800}
-header strong{letter-spacing:.13em;text-transform:uppercase;font-size:.9rem}header strong:first-letter{color:var(--gold)}header span{font:800 .8rem monospace;color:#ffd888;letter-spacing:.08em}
-main{position:relative;width:min(1180px,94%);margin:auto;background:#123b35;border:3px solid #08141a;border-radius:22px;overflow:hidden;box-shadow:0 14px 0 #071016,0 20px 45px #02070dcc}
-canvas{display:block;width:100%;height:auto;background:#75c5ae}
-#hud{position:absolute;left:22px;top:20px;display:grid;gap:5px;background:linear-gradient(135deg,#0b2826ed,#102f2cd9);border:1px solid #9ad49a;border-radius:14px;padding:12px 16px;max-width:min(410px,72%);box-shadow:0 8px 24px #07150d99;text-shadow:0 1px #071613}
-#hud b{font-size:1.08rem;color:#ffe29a}#hud span{font-size:.88rem;color:#e0f4d0}#objective{color:#ffd17a!important;font-weight:800}
-#touch{position:absolute;right:18px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:220px}
-button{font:800 1rem inherit;color:#16372f;background:linear-gradient(#ffe5a0,#e6b95b);border:2px solid #11251f;border-radius:11px;padding:9px 15px;cursor:pointer;box-shadow:0 4px 0 #081b19,0 7px 15px #06110f77;transition:transform .12s,filter .12s}
-button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:translateY(3px);box-shadow:0 1px 0 #081b19}button:focus-visible{outline:3px solid #fff1aa;outline-offset:3px}
-#touch button{width:48px;height:48px;padding:0;background:linear-gradient(#ffe8a1,#d9ad52);font-size:1.1rem}#touch button[data-action]{background:linear-gradient(#d8f0ae,#8fcf8c);font-size:1.25rem}
-#modal{position:absolute;inset:0;background:linear-gradient(100deg,#071a19f8 0%,#0c2825e8 43%,#09191640 100%);display:flex;align-items:center;z-index:5}
-#modal section{max-width:560px;padding:clamp(24px,6vw,72px)}#modal small{color:var(--gold);letter-spacing:.16em;font-weight:900;text-transform:uppercase}
-h1{font:900 clamp(42px,6vw,82px)/.88 Georgia,serif;letter-spacing:-.07em;margin:.18em 0 .3em;color:#fff8d9;text-wrap:balance;text-shadow:0 4px 0 #392a26}
-#modal p{font-size:1.07rem;color:#e0f2d1;margin:0 0 22px;max-width:48ch}#modal.hidden{display:none}
-footer{font-size:.78rem;color:#b7d8ba}footer span{opacity:.9}footer button{background:#edf5d4;font-size:.8rem;padding:6px 10px;color:#16372f}
-@media(max-width:700px){header,footer{padding:9px 0;font-size:.7rem}header strong{font-size:.72rem}footer span{max-width:68%}main{border-radius:14px;border-width:2px}#hud{left:9px;top:9px;padding:8px 10px;gap:2px;max-width:78%}#hud b{font-size:.88rem}#hud span{font-size:.72rem}#touch{right:8px;bottom:8px;max-width:170px;gap:5px}#touch button{width:38px;height:38px;font-size:.85rem}#modal section{padding:22px}h1{font-size:46px}#modal p{font-size:.9rem}}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#19272b,#080d10 75%);color:var(--paper);font:15px/1.45 system-ui,sans-serif;min-height:100svh}
+[hidden]{display:none!important}
+header,footer,main{width:min(1200px,96vw,calc((100svh - 108px)*1.7857));margin-inline:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;color:var(--muted);font-size:.8rem}
+header span,#eyebrow{letter-spacing:.19em;color:var(--gold);font-size:.71rem;font-weight:650}
+a{color:inherit;text-decoration:none}
+main{position:relative;isolation:isolate;aspect-ratio:25/14;overflow:hidden;background:#101e22;border:1px solid #647b754b;border-radius:5px;box-shadow:0 18px 52px #000a}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;background:#182529;border:1px solid #82928b6b;border-radius:4px;cursor:pointer;padding:.45em .8em}
+button:hover{border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid #9de5f1;outline-offset:3px}
+#screen{position:absolute;inset:0;display:grid;align-items:center;background:linear-gradient(90deg,#090f12f7,#090f12d9 44%,#090f1244);animation:reveal .43s ease both;overflow:auto}
+#screen.cover{background:linear-gradient(90deg,#070e11eb 0%,#070e11ac 41%,#070e1120 78%),url(assets/ultima-luz.jpg) center 55%/cover,#0b1d24}
+section{padding:clamp(15px,5vw,70px);max-width:690px}
+h1{font:500 clamp(29px,6vw,88px)/.94 Georgia,serif;letter-spacing:-.055em;text-wrap:balance;margin:.13em 0 .29em}
+#screen:not(.cover) h1{font-size:clamp(25px,4.8vw,64px)}
+#story{max-width:46ch;color:#d5dbd1;margin:0 0 1.25em;text-wrap:pretty}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#primary{background:#d9bf8b;color:#151b18;border-color:#f1dca9;font-weight:700;padding:.62em 1em}
+#hud{position:absolute;top:3%;left:2.5%;right:2.5%;display:flex;justify-content:space-between;gap:10px;color:#f0e5cb;text-shadow:0 1px 5px #000;font-size:clamp(10px,1.5vw,15px);pointer-events:none}
+#status{color:#b9eff8;text-align:right}
+#subtitle{position:absolute;bottom:6%;left:12%;right:12%;text-align:center;color:#fff1d0;text-shadow:0 2px 6px #000;font-size:clamp(11px,1.5vw,17px);pointer-events:none}
+#subtitle:not(:empty){background:#081115d9;padding:.3em .55em;border-radius:4px}
+#touch{display:none;position:absolute;inset:auto 1.5% 2%;justify-content:space-between;gap:5px;pointer-events:none}
+#touch div{display:flex;gap:4px}
+#touch button{min-width:36px;min-height:35px;background:#12272be8;pointer-events:auto;touch-action:none;font-size:12px}
+@media(pointer:coarse){#touch{display:flex}#subtitle{bottom:22%}footer span{display:none}}
+@media(max-width:660px) and (orientation:portrait){header,footer,main{width:96vw}main{aspect-ratio:1.28}canvas{object-fit:cover}section{padding:14px}#story{font-size:12px}#screen{align-items:center}}
+@media(prefers-reduced-motion:reduce){#screen{animation:none}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
