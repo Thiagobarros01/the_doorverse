@@ -52,5 +52,14 @@
     cover: '../sawmill-13/assets/cover.svg',
     url: '../sawmill-13/index.html',
     version: '1.0.0'
+  },
+  {
+    id: 'forest-guardian',
+    universe: '005',
+    title: 'A Protetora da Floresta',
+    subtitle: 'Jornada até Barra do Corda',
+    cover: 'assets/forest-guardian.webp',
+    url: '../forest-guardian/index.html',
+    version: '1.0.0'
   }
 ];
