@@ -356,6 +356,16 @@ for (const button of document.querySelectorAll('[data-key]')) {
 $('#primary').onclick = () => {sound.unlock();primaryAction();};
 $('#restart').onclick = () => {sound.unlock();newGame();};
 $('#pause').onclick = pause;
+$('#full').hidden = !document.fullscreenEnabled;
+$('#full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('main').requestFullscreen();
+  } catch {}
+};
+document.addEventListener('fullscreenchange',() => {
+  $('#full').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+});
 $('#mute').onclick = event => {
   sound.unlock();
   const muted = sound.toggle();
